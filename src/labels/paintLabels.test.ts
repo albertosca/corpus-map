@@ -10,6 +10,9 @@ import type { TerritoryGroup } from "../territories/groups";
 import { paintLabels } from "./paintLabels";
 import { estimateText, type PlacedLabel } from "./placement";
 
+/** `paintLabels`' private FULL_YIELD_ALPHA: a leaf name drawn at this alpha or more hides a family name it boxes. */
+const FULL_YIELD_ALPHA = 0.25;
+
 const BOX = { width: 4000, height: 4000 };
 const VIEWPORT = { scale: 1000, tx: 0, ty: 0 };
 
@@ -249,13 +252,13 @@ describe("paintLabels with a family focus (spec family focus §4)", () => {
     for (const other of scene.groups.slice(1)) expect(drawn).not.toContain(other.name);
   });
 
-  it("at weight 0.5 draws both levels of that family at 0.5 (its name further faded by the leaf names that box it)", () => {
+  it("at weight 0.5 draws that family's leaf names at 0.5 and not its name, which they box", () => {
     const surface = new RecordingSurface();
     paintLabels(surface, scene, VIEWPORT, DEFAULT_THEME, { ...BOX, groupAlpha: 0, focus: weights(0.5) });
     const drawn = surface.texts.map((entry) => entry.text);
-    expect(drawn).toContain(firstGroup.name);
-    // At this zoom the family's name sits on its own leaf names (level 0.5): 0.5 * (1 - 0.5).
-    expect(surface.alphas).toEqual([0.5, 0.25, 1]);
+    // At this zoom the family's name sits on its own leaf names, drawn at 0.5: at or above FULL_YIELD_ALPHA it gives way completely.
+    expect(drawn).not.toContain(firstGroup.name);
+    expect(surface.alphas).toEqual([0.5, 1]);
   });
 
   it("composes a dimmed leaf name with its level", () => {
@@ -310,8 +313,13 @@ describe("paintLabels with a family focus (spec family focus §4)", () => {
       expect(alphaOfFamilyName(withLeafAt(nearby), focusOf(0, 1))).toBe(0);
     });
 
-    it("fades it by the overlapping leaf name's level, so it never pops", () => {
-      expect(alphaOfFamilyName(withLeafAt(nearby), focusOf(0, 0.25))).toBe(0.75);
+    it("fades it in proportion to a faint overlapping leaf name's level, so it never pops", () => {
+      expect(alphaOfFamilyName(withLeafAt(nearby), focusOf(0, 0.1))).toBeCloseTo(1 - 0.1 / FULL_YIELD_ALPHA);
+    });
+
+    it("gives way completely to a leaf name drawn at FULL_YIELD_ALPHA or more, so the two never ghost each other", () => {
+      expect(alphaOfFamilyName(withLeafAt(nearby), focusOf(0, FULL_YIELD_ALPHA))).toBe(0);
+      expect(alphaOfFamilyName(withLeafAt(nearby), focusOf(0, 0.4))).toBe(0);
     });
 
     it("is not held back by a leaf name that is not drawn (level 0)", () => {
@@ -398,14 +406,16 @@ describe("paintLabels with a family focus (spec family focus §4)", () => {
 
     it("fades by the leaf name's drawn alpha, a dimmed leaf name included (M-2)", () => {
       const box = { ...BOX, groupAlpha: 0, focus, dimmed: new Set([otherLeaf.id]) };
-      expect(alphaOfName(leafBeside(0), box, firstGroup.name)).toBeCloseTo(1 - DIMMED_ALPHA);
+      expect(alphaOfName(leafBeside(0), box, firstGroup.name)).toBeCloseTo(1 - DIMMED_ALPHA / FULL_YIELD_ALPHA);
     });
 
     it("fades by a dense leaf name's drawn alpha, not its level (M-2)", () => {
       const classed = leafBeside(0);
-      const box = { ...BOX, groupAlpha: 0, focus, presentation: "dense" as const };
-      const expected = otherLeaf.labelClass === "large" ? 1 : DENSE_NAME_ALPHA;
-      expect(alphaOfName(classed, box, firstGroup.name)).toBeCloseTo(1 - expected);
+      // A faint leaf (its family at 0.2), so the drawn alpha stays below FULL_YIELD_ALPHA and the two cases differ.
+      const faint = new Map([...focus].map(([id, weight]) => [id, weight === 1 ? 0.2 : weight]));
+      const box = { ...BOX, groupAlpha: 0, focus: faint, presentation: "dense" as const };
+      const expected = 0.2 * (otherLeaf.labelClass === "large" ? 1 : DENSE_NAME_ALPHA);
+      expect(alphaOfName(classed, box, firstGroup.name)).toBeCloseTo(1 - expected / FULL_YIELD_ALPHA);
     });
 
     it("grows with how far the boxes overlap, so a zoom across the edge never pops it (M-3)", () => {

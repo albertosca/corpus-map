@@ -70,7 +70,14 @@ function platedOver(label: PlacedLabel, plates: readonly PlacedItemLabel[], scal
   return strongest;
 }
 
-/** The strongest cover over `label` by a drawn leaf name, at that name's drawn alpha. Both boxes are centred on their anchors and measured in screen pixels. */
+/**
+ * The drawn alpha at which a leaf name makes a family name it boxes give way completely; a fainter leaf name
+ * fades it in proportion. Yielding by the leaf's alpha alone left both names near 0.4 over each other at rest,
+ * wherever the focus held a family halfway: two ghosts, neither readable.
+ */
+const FULL_YIELD_ALPHA = 0.25;
+
+/** The strongest cover over `label` by a drawn leaf name, by that name's drawn alpha up to `FULL_YIELD_ALPHA`. Both boxes are centred on their anchors and measured in screen pixels. */
 function boxedBy(
   label: PlacedLabel,
   drawn: ReadonlyArray<{ label: PlacedLabel; alpha: number }>,
@@ -80,7 +87,7 @@ function boxedBy(
   for (const { label: leaf, alpha } of drawn)
     strongest = Math.max(
       strongest,
-      alpha *
+      Math.min(1, alpha / FULL_YIELD_ALPHA) *
         coverage(
           (leaf.anchor[0] - label.anchor[0]) * scale,
           (leaf.anchor[1] - label.anchor[1]) * scale,
@@ -171,7 +178,7 @@ export function paintLabels(surface: Surface, scene: Scene, viewport: Viewport, 
     const level = levelsOf(groupAlpha, weight).family;
     if (level <= 0) continue;
     // A family the focus has taken down a level shares the map with leaf names it was not placed
-    // against: it gives way to a drawn leaf name that boxes it, by that name's level (no pop on pan).
+    // against: it gives way to a drawn leaf name that boxes it, by that name's alpha up to FULL_YIELD_ALPHA (no pop on pan).
     const underLeaf = weight < 1 ? 1 - boxedBy(label, drawnLeaves, viewport.scale) : 1;
     // And to an item label plate drawn over it at near, which was placed against the leaf names only.
     const underPlate =

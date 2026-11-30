@@ -217,7 +217,7 @@ function drawnWithAlpha(surface: RecordingSurface) {
 
 describe("risk 2: a family name beside leaf names at mid (arXiv, painted)", () => {
   for (const [width, height] of BOXES) {
-    it(`a family name and a leaf name that box each other are never both above half alpha, at ${width}x${height}`, () => {
+    it(`a family name and a leaf name that box each other are never both above 0.2 alpha, at ${width}x${height}`, () => {
       const fit = fitAt(width, height);
       const familyNames = new Set(scene.groups.map((group) => drawnName(group.name)));
       let positions = 0;
@@ -259,7 +259,9 @@ describe("risk 2: a family name beside leaf names at mid (arXiv, painted)", () =
       // Non-vacuous: the sweep visited many views and some pair did box each other.
       expect(positions).toBeGreaterThan(100);
       expect(boxed).toBeGreaterThan(0);
-      expect(strongest).toBeLessThanOrEqual(0.5 + 1e-9);
+      // A family name gives way completely to a leaf name drawn at FULL_YIELD_ALPHA (0.25) or more, so the two ghost each
+      // other only where both are faint: at most min(w, (1 - w)(1 - 4w)), 0.19 at w = 0.19 (was 0.46 on this map).
+      expect(strongest).toBeLessThanOrEqual(0.2);
     });
   }
 });
@@ -284,7 +286,9 @@ function neighbouringFamilies(): Array<[[number, number], [number, number]]> {
 describe("continuity: a pan across a family boundary at mid changes no name's alpha by more than a stated step", () => {
   const STEPS = 100;
   // Measured per 1/100 of a family-to-family pan at ratio 2.5, on the painted weights rounded by the focus key: 0.119 (1440x900) and 0.098 (375x812) on corpus-cartographer's map, the one shipped; 0.059 and 0.044 on the UMAP map it replaced (1f3cdc7). The bound leaves headroom, not slack.
-  const MAXIMUM_JUMP = 0.15;
+  // Raised from 0.15 on 2026-11-30: a family name now gives way completely by FULL_YIELD_ALPHA (risk 2 above), so it fades
+  // over fewer frames of a pan; measured 0.231 and 0.156. Chosen by Alberto over a family name ghosting a leaf name at rest.
+  const MAXIMUM_JUMP = 0.25;
   for (const [width, height] of BOXES) {
     it(`no name's alpha jumps by more than ${MAXIMUM_JUMP} between frames, at ${width}x${height}`, () => {
       const fit = fitAt(width, height);
