@@ -331,6 +331,16 @@ describe("SearchBox (spec search §4, §5)", () => {
     expect(landmark().style.maxWidth).toBe("321px");
   });
 
+  it("shows the hint inside the empty input, so a sighted reader sees what the box is for", () => {
+    mount({ hint: "Searches titles in your browser" });
+    expect(input().getAttribute("placeholder")).toBe("Searches titles in your browser");
+  });
+
+  it("leaves the input without a placeholder when no hint is given", () => {
+    mount();
+    expect(input().hasAttribute("placeholder")).toBe(false);
+  });
+
   it("caps every control at its container's width, so a narrow bar never overflows", async () => {
     mount({ onShow: () => {} });
     type("graphs");
