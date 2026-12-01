@@ -2308,6 +2308,39 @@ describe("App (showcase Task 5)", () => {
       expect(await screen.findByText(/6\.0×/)).toBeTruthy();
     });
 
+    async function renderLinkedApp() {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async () => arxivResponse(TINY_ARXIV_SPEC)),
+      );
+      const { LinkedApp } = await import("./App");
+      return render(createElement(LinkedApp));
+    }
+
+    it("a link pasted into the open page's address bar opens that link", async () => {
+      window.history.replaceState(null, "", "#corpus=arxiv&view=0,0,6");
+      await renderLinkedApp();
+      expect(await screen.findByText(/6\.0×/)).toBeTruthy();
+      act(() => {
+        window.history.replaceState(null, "", "#corpus=arxiv&view=0,0,3");
+        window.dispatchEvent(new HashChangeEvent("hashchange"));
+      });
+      expect(await screen.findByText(/3\.0×/)).toBeTruthy();
+    });
+
+    it("opens the pasted link even when a late write of the old view lands before the restart", async () => {
+      window.history.replaceState(null, "", "#corpus=arxiv&view=0,0,6");
+      await renderLinkedApp();
+      expect(await screen.findByText(/6\.0×/)).toBeTruthy();
+      act(() => {
+        window.history.replaceState(null, "", "#corpus=arxiv&view=0,0,3");
+        window.dispatchEvent(new HashChangeEvent("hashchange"));
+        // The old app's debounced writer firing between the event and the remount.
+        window.history.replaceState(null, "", "#corpus=arxiv&view=0,0,6");
+      });
+      expect(await screen.findByText(/3\.0×/)).toBeTruthy();
+    });
+
     it("a malformed link opens the default corpus at the fit", async () => {
       window.history.replaceState(null, "", "#corpus=nope&view=0,0,-1");
       await renderApp();

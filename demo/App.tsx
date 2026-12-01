@@ -195,11 +195,34 @@ export interface AppProps {
    * `arxiv.json` as its own asset and the demo fetches it.
    */
   loadArxiv?: (() => Promise<MapSpec>) | undefined;
+  /** The link to open, as a URL hash; the page's own hash when absent. */
+  hash?: string | undefined;
 }
 
-export function App({ loadArxiv }: AppProps = {}) {
+/**
+ * The demo's root. A link pasted into the address bar of the open page only
+ * fires `hashchange` (the demo's own writes use `replaceState`, which never
+ * does), so the app starts over from it, as a page opened with that link would.
+ * The hash is read in the event itself: a late debounced write of the old
+ * view can land before the remount and must not stand in for the pasted link.
+ */
+export function LinkedApp(properties: AppProps) {
+  const [opened, setOpened] = useState<{ generation: number; hash: string | undefined }>({
+    generation: 0,
+    hash: undefined,
+  });
+  useEffect(() => {
+    const restart = () =>
+      setOpened((previous) => ({ generation: previous.generation + 1, hash: window.location.hash }));
+    window.addEventListener("hashchange", restart);
+    return () => window.removeEventListener("hashchange", restart);
+  }, []);
+  return <App key={opened.generation} {...properties} hash={opened.hash} />;
+}
+
+export function App({ loadArxiv, hash }: AppProps = {}) {
   // The link the page was opened with (spec slice C §6), read once.
-  const [initialLink] = useState(() => parseDeepLink(window.location.hash));
+  const [initialLink] = useState(() => parseDeepLink(hash ?? window.location.hash));
   const [corpusId, setCorpusId] = useState<GalleryEntry["id"]>(() => {
     const linked = gallery.find((entry) => entry.id === initialLink.corpus);
     if (linked) return linked.id;

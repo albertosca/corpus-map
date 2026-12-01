@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { App } from "./App";
+import { LinkedApp } from "./App";
 import { tokenStylesheet } from "./tokens";
 
 const container = document.getElementById("root");
@@ -12,6 +12,6 @@ document.head.append(tokenStyle);
 
 createRoot(container).render(
   <StrictMode>
-    <App />
+    <LinkedApp />
   </StrictMode>,
 );
