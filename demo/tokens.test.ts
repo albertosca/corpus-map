@@ -13,6 +13,11 @@ describe("demo colour tokens", () => {
     expect(sheet).toContain("--muted: #a3afbf;");
   });
 
+  it("paints every placeholder in muted ink, which the test below holds to 4.5:1", () => {
+    // The browser's grey reached 3.56:1 on the dark panel (2026-12-01 browser pass).
+    expect(tokenStylesheet()).toContain("::placeholder {\n  color: var(--muted);\n  opacity: 1;\n}");
+  });
+
   it("takes the eight roles from the library tones and nothing else for colour", () => {
     for (const role of [
       "ground",

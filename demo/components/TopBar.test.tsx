@@ -421,6 +421,8 @@ describe("TopBar search (spec search §6)", () => {
     const input = screen.getByRole("combobox", { name: "Search" });
     const hint = document.getElementById(input.getAttribute("aria-describedby") ?? "");
     expect(hint?.textContent).toBe("Searches titles and details in your browser");
+    // Short enough to fit the box: the hint, at 321 px, overflowed the 320 px input (2026-12-01 browser pass).
+    expect(input.getAttribute("placeholder")).toBe("Search titles and details");
     expect((input as HTMLElement).style.minHeight).toBe("");
   });
 

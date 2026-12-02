@@ -48,6 +48,8 @@ interface TopBarProps {
 
 /** Where the search runs, read by the input as its description. */
 const SEARCH_HINT = "Searches titles and details in your browser";
+/** Shown inside the empty input; short enough to fit the box, which the hint was not. */
+const SEARCH_PLACEHOLDER = "Search titles and details";
 
 /** A wrapper that adds no box of its own: the bar's flex layout sees the search box as before. */
 const CONTENTS_STYLE: CSSProperties = { display: "contents" };
@@ -288,6 +290,7 @@ export function TopBar({
               onGo={search.onGo}
               rank={search.rank}
               hint={SEARCH_HINT}
+              placeholder={SEARCH_PLACEHOLDER}
               touchTargets
               style={narrowSearchStyle}
             />
@@ -379,6 +382,7 @@ export function TopBar({
             onGo={search.onGo}
             rank={search.rank}
             hint={SEARCH_HINT}
+            placeholder={SEARCH_PLACEHOLDER}
             style={searchStyle}
           />
         </span>

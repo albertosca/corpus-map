@@ -54,8 +54,18 @@ export const ACCENT_SPOT_RULE = `[data-accent-spot="on"] search button:not([aria
 }
 `;
 
+/**
+ * Placeholders in muted ink, which `demo/tokens.test.ts` holds to 4.5:1 on the panel: the browser's own grey reached
+ * only 3.56:1 on the dark one (2026-12-01 browser pass). `opacity: 1` because Firefox fades placeholders by default.
+ */
+export const PLACEHOLDER_RULE = `::placeholder {
+  color: var(--muted);
+  opacity: 1;
+}
+`;
+
 export function tokenStylesheet(): string {
   const block = (scheme: "light" | "dark") =>
     (Object.keys(TOKENS) as TokenName[]).map((name) => `  ${variableName(name)}: ${TOKENS[name][scheme]};`).join("\n");
-  return `:root {\n${block("light")}\n}\n@media (prefers-color-scheme: dark) {\n:root {\n${block("dark")}\n}\n}\n${ACCENT_SPOT_RULE}`;
+  return `:root {\n${block("light")}\n}\n@media (prefers-color-scheme: dark) {\n:root {\n${block("dark")}\n}\n}\n${ACCENT_SPOT_RULE}${PLACEHOLDER_RULE}`;
 }

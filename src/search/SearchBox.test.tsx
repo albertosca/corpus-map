@@ -331,13 +331,13 @@ describe("SearchBox (spec search §4, §5)", () => {
     expect(landmark().style.maxWidth).toBe("321px");
   });
 
-  it("shows the hint inside the empty input, so a sighted reader sees what the box is for", () => {
-    mount({ hint: "Searches titles in your browser" });
-    expect(input().getAttribute("placeholder")).toBe("Searches titles in your browser");
+  it("shows the placeholder inside the empty input, so a sighted reader sees what the box is for", () => {
+    mount({ placeholder: "Search titles" });
+    expect(input().getAttribute("placeholder")).toBe("Search titles");
   });
 
-  it("leaves the input without a placeholder when no hint is given", () => {
-    mount();
+  it("never shows the hint as the placeholder: a long hint would not fit the box", () => {
+    mount({ hint: "Searches titles in your browser" });
     expect(input().hasAttribute("placeholder")).toBe(false);
   });
 

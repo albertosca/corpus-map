@@ -1305,8 +1305,13 @@ export interface SearchBoxProps {
     onShow?: (() => void) | undefined;
     /** The accessible name of the search landmark and the input; "Search" by default. */
     label?: string | undefined;
-    /** A line of help the input is described by, for example where the search runs; it is also shown inside the empty input, so the box is not a blank field to a sighted reader. */
+    /** A line of help the input is described by, for example where the search runs. */
     hint?: string | undefined;
+    /**
+     * A few words shown inside the empty input, so the box is not a blank field to a sighted reader. Keep it short
+     * enough to fit the box. The browser paints it grey; style `::placeholder` to give it the page's muted ink.
+     */
+    placeholder?: string | undefined;
     /** Gives every control a 44 px target, for a narrow box. */
     touchTargets?: boolean | undefined;
     /** Extra inline styles for the container. */
