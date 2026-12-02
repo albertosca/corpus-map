@@ -435,6 +435,11 @@ describe("TopBar search (spec search §6)", () => {
     expect(container.querySelector<HTMLElement>("[data-topbar]")?.style.flexWrap).toBe("nowrap");
   });
 
+  it("gives the narrow box a one-word placeholder: at 320 px it has 90 px of room (2026-12-02 browser pass)", () => {
+    bar({ narrow: true });
+    expect(screen.getByRole("combobox", { name: "Search" }).getAttribute("placeholder")).toBe("Search");
+  });
+
   it("keeps the wide search on one row, so its results never make the bar taller", () => {
     const { container } = bar();
     expect((container.querySelector("search") as HTMLElement).style.flexWrap).toBe("nowrap");
